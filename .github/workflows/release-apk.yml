@@ -1,0 +1,26 @@
+name: Publish APK to Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "Expo .apk artifact URL"
+        required: true
+        default: "https://expo.dev/artifacts/eas/N4h43sXJUxZu39W_Zj_DUKy-J2Fr_ke7b62gpYqZ3Iw.apk"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and rename
+        run: curl -L "${{ github.event.inputs.apk_url }}" -o fitness-timer.apk
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v1.0 --yes || true
+          gh release create v1.0 fitness-timer.apk --title "Fitness Timer v1.0" --notes "Latest Android APK"
