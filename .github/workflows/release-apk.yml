@@ -16,11 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download APK and rename
-        run: curl -L "${{ github.event.inputs.apk_url }}" -o fitness-timer.apk
+        run: curl -fSL "${{ github.event.inputs.apk_url }}" -o fitness-timer.apk
 
       - name: Publish to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete v1.0 --yes || true
-          gh release create v1.0 fitness-timer.apk --title "Fitness Timer v1.0" --notes "Latest Android APK"
+          REPO="${{ github.repository }}"
+          if gh release view v1.0 --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload v1.0 fitness-timer.apk --repo "$REPO" --clobber
+          else
+            gh release create v1.0 fitness-timer.apk \
+              --repo "$REPO" \
+              --title "Fitness Timer v1.0" \
+              --notes "Latest Android APK"
+          fi
